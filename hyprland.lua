@@ -38,16 +38,14 @@ hl.monitor({
 local terminal    = "kitty"
 local fileManager = "nautilus --new-window"
 local menu        = "hyprlauncher"
-local browser = "brave"
+local browser = "chromium"
 
 -------------------
 ---- AUTOSTART ----
 -------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
-hl.on("hyprland.start", function()
-    hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
-end)
+hl.on("hyprland.start", function() hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent") end)
 
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
 -- Or execute your favorite apps at launch like this:
@@ -64,10 +62,10 @@ end)
 -------------------------------
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
-hl.env("HYPRCURSOR_THEME", "miku-cursor-linux")
-hl.env("XCURSOR_THEME", "miku-cursor-linux")
-hl.env("XCURSOR_SIZE", "42")
-hl.env("HYPRCURSOR_SIZE", "42")
+hl.env("HYPRCURSOR_THEME", "Kasane-Teto-Nokia")
+hl.env("XCURSOR_THEME", "Kasane-Teto-Nokia")
+hl.env("XCURSOR_SIZE", "52")
+hl.env("HYPRCURSOR_SIZE", "52")
 
 
 -----------------------
@@ -99,7 +97,7 @@ hl.config({
         gaps_in  = 5,
         gaps_out = 12,
 
-        border_size = 3,
+        border_size = 4,
 
         col = {
             active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
@@ -117,30 +115,33 @@ hl.config({
 
     decoration = {
         rounding       = 0,
-        rounding_power = 2,
+        rounding_power = 5,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
 
         shadow = {
-            enabled      = true,
+            enabled      = false,
             range        = 4,
-            render_power = 3,
-            color        = 0xee1a1a1a,
+            --vibrancy  = 0.1696,
         },
-
-        blur = {
-            enabled   = true,
-            size      = 3,
-            passes    = 1,
-            vibrancy  = 0.1696,
-        },
+wobble = {
+            enabled = true,
+	intensity = 0.2,
+	stiffness = 300,
+	 mass = 0.5,
+},
     },
 
     animations = {
         enabled = true,
     },
+})
+hl.config({
+cursor = {
+no_warps = true,
+}
 })
 
 -- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
@@ -268,7 +269,8 @@ local ipc = "noctalia msg "
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. "+S", hl.dsp.exec_cmd(ipc .. "panel-toggle launcher"))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(ipc .. "panel-toggle launcher"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(ipc .. "panel-toggle control-center"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + D", hl.dsp.window.fullscreen({ mode = "maximized"}))
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(ipc .. "window-switcher"))
@@ -308,6 +310,14 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
@@ -375,9 +385,31 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+hl.window_rule({
+    name = "steam-float-all",
+    match = {
+        class = "^steam$",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    name = "steam-main-tile",
+    match = {
+        class = "^steam$",
+        title = "^Steam$",
+    },
+    float = false,
+})
+
 hl.on("hyprland.start", function()
   hl.exec_cmd("noctalia")
 end)
 
+
 -- For Noctalia Color templates
 require("noctalia").apply_theme()
+
+-- HyprMod managed settings
+require("hyprland-gui")
