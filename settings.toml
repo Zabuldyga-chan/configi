@@ -7,12 +7,12 @@ enable_sounds = false
 order = [ "topbar" ]
 
     [bar.topbar]
-    center = [ "wallpaper", "clock" ]
     concave_edge_corners = false
     end = [
         "tray",
         "notifications",
         "clipboard",
+        "battery",
         "keyboard_layout",
         "lock_keys",
         "network",
@@ -24,15 +24,12 @@ order = [ "topbar" ]
     margin_ends = 0
     radius = 0
     shadow = false
-    start = [ "workspaces" ]
+    start = [ "workspaces", "active_window" ]
     thickness = 30
     widget_spacing = 8
 
 [battery.device."/org/freedesktop/UPower/devices/headphones_dev_1C_6E_4C_8F_6B_DE"]
 warning_threshold = 40
-
-[bluetooth]
-connect_when_enabled = true
 
 [control_center]
 hidden_tabs = [ "monitor", "weather" ]
@@ -79,11 +76,11 @@ widget_order = [ "desktop-widget-0000000000000001" ]
         show_when_idle = false
 
 [dock]
-background_opacity = 0.59999998658895493
+background_opacity = 0.5999999865889549
 border = "primary"
 cross_axis_padding = 6
 icon_size = 45
-inactive_opacity = 0.99999997764825821
+inactive_opacity = 0.9999999776482582
 magnification_scale = 1.2500000037252903
 margin_edge = 5
 pinned = [
@@ -153,17 +150,17 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1" ]
         show_weather = true
 
 [notification]
-background_opacity = 0.99999997764825821
+background_opacity = 0.9999999776482582
 border = false
-colorize_icons = true
 keep_dismissed_in_history = false
 
 [osd]
-background_opacity = 0.99999997764825821
+background_opacity = 0.9999999776482582
 border = false
 
     [osd.kinds]
     keyboard_backlight = false
+    keyboard_layout = false
     media = false
     privacy = false
 
@@ -184,8 +181,9 @@ screen_time_colorize_icons = true
     [shell.launcher]
     categories = false
     category_icons_only = true
+    compact = true
     layout = "simple"
-    pinned = [ "steam", "discord", "Throne", "org.gnome.Nautilus", "it.mijorus.gearlever", "helium", "chromium" ]
+    pinned = [ "steam", "discord", "Throne", "org.gnome.Nautilus", "it.mijorus.gearlever", "helium", "chromium", "librewolf" ]
 
     [shell.panel]
     border_width = 0.0
@@ -204,16 +202,15 @@ screen_time_colorize_icons = true
     style = "compact"
 
 [theme]
-builtin = "Tokyo-Night"
-community_palette = "Miasma"
+builtin = "Kanagawa"
+community_palette = "Kanagawa Paper"
 custom_palette = "wallhaven-vp3p8l-mc"
-mode = "dark"
 shell_mode = "dark"
 source = "community"
 wallpaper_scheme = "m3-content"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "hyprland", "kcolorscheme", "qt" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "hyprland", "kcolorscheme", "kitty", "qt" ]
     community_ids = [ "discord" ]
     enable_community_templates = false
 
@@ -221,16 +218,13 @@ wallpaper_scheme = "m3-content"
 directory = "/home/konata/Wallpapers"
 
     [wallpaper.default]
-    path = "/home/konata/Wallpapers/wallhaven-d6m8jm.jpg"
+    path = "/home/konata/Wallpapers/18.png"
 
     [wallpaper.last]
-    path = "/home/konata/Wallpapers/wallhaven-d6m8jm.jpg"
+    path = "/home/konata/Wallpapers/18.png"
 
     [wallpaper.monitors.HDMI-A-1]
-    path = "/home/konata/Wallpapers/wallhaven-d6m8jm.jpg"
-
-[widget.active_window]
-colorize_icons = true
+    path = "/home/konata/Wallpapers/18.png"
 
 [widget.keyboard_layout]
 show_glyph = false
@@ -257,3 +251,4 @@ detached_panel = true
 capsule_radius = 0
 colorize_icons = true
 show_icons = false
+urgent_color = "on_surface"
