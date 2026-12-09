@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Меню буфера обмена для fuzzel (dmenu mode) + cliphist + wl-clipboard
+
+if ! command -v cliphist >/dev/null 2>&1; then
+  command -v notify-send >/dev/null 2>&1 && notify-send "Clipboard" "cliphist не установлен"
+  exit 1
+fi
+
+chosen=$(printf '%s\n%s\n' "󰆴  Очистить историю" "$(cliphist list)" | \
+  fuzzel --dmenu --with-nth 2 -p "  " --placeholder "Буфер обмена..." --width 70)
+
+[ -z "${chosen:-}" ] && exit 0
+
+if [ "$chosen" = "󰆴  Очистить историю" ]; then
+  cliphist wipe
+  wl-copy -c
+  command -v notify-send >/dev/null 2>&1 && notify-send "Clipboard" "История очищена" || true
+  exit 0
+fi
+
+printf '%s\n' "$chosen" | cliphist decode | wl-copy

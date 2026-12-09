@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Меню Bluetooth для fuzzel (dmenu mode) + bluetoothctl
+
+notify() {
+  command -v notify-send >/dev/null 2>&1 && notify-send "Bluetooth" "$1" || true
+}
+
+if ! command -v bluetoothctl >/dev/null 2>&1; then
+  notify "bluetoothctl не найден"
+  exit 1
+fi
+
+power=$(bluetoothctl show 2>/dev/null | awk '/Powered:/ {print $2}')
+if [ "$power" = "yes" ]; then
+  toggle="󰂲  Выключить Bluetooth"
+else
+  toggle="󰂯  Включить Bluetooth"
+fi
+
+menu_items=$(printf '%s\n%s\n' "$toggle" "󰂰  Сканировать (8 сек)")
+
+devices=$(bluetoothctl devices 2>/dev/null | while read -r _ mac rest; do
+  [ -z "${mac:-}" ] && continue
+  name="$rest"
+  info=$(bluetoothctl info "$mac" 2>/dev/null || true)
+  connected=$(printf '%s\n' "$info" | awk '/Connected:/ {print $2}')
+  paired=$(printf '%s\n' "$info" | awk '/Paired:/ {print $2}')
+  if [ "$connected" = "yes" ]; then
+    icon="󰂱"
+    status="подключено"
+  elif [ "$paired" = "yes" ]; then
+    icon="󰂯"
+    status="сопряжено"
+  else
+    icon="󰂲"
+    status="новое"
+  fi
+  printf '%s  %s  [%s]  (%s)\n' "$icon" "$name" "$status" "$mac"
+done)
+
+chosen=$(printf '%s\n%s\n' "$menu_items" "$devices" | sed '/^$/d' | fuzzel --dmenu -p "BT: " --placeholder "Bluetooth устройство..." --width 56)
+[ -z "${chosen:-}" ] && exit 0
+
+case "$chosen" in
+  "󰂲  Выключить Bluetooth")
+    bluetoothctl power off >/dev/null
+    notify "Bluetooth выключен"
+    ;;
+  "󰂯  Включить Bluetooth")
+    bluetoothctl power on >/dev/null
+    notify "Bluetooth включён"
+    ;;
+  "󰂰  Сканировать (8 сек)")
+    notify "Сканирование устройств..."
+    bluetoothctl --timeout 8 scan on >/dev/null 2>&1 || true
+    notify "Сканирование завершено"
+    ;;
+  *)
+    mac=$(printf '%s' "$chosen" | sed -n 's/.*(\([0-9A-F:]*\))$/\1/p')
+    [ -z "$mac" ] && exit 0
+    info=$(bluetoothctl info "$mac" 2>/dev/null || true)
+    connected=$(printf '%s\n' "$info" | awk '/Connected:/ {print $2}')
+    paired=$(printf '%s\n' "$info" | awk '/Paired:/ {print $2}')
+    trusted=$(printf '%s\n' "$info" | awk '/Trusted:/ {print $2}')
+
+    if [ "$connected" = "yes" ]; then
+      bluetoothctl disconnect "$mac" >/dev/null && notify "Отключено: $mac"
+    else
+      [ "$paired" != "yes" ] && bluetoothctl pair "$mac" >/dev/null 2>&1 || true
+      [ "$trusted" != "yes" ] && bluetoothctl trust "$mac" >/dev/null 2>&1 || true
+      bluetoothctl connect "$mac" >/dev/null && notify "Подключено: $mac" || notify "Не удалось подключиться: $mac"
+    fi
+    ;;
+esac

@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Меню Wi-Fi для fuzzel (dmenu mode) + NetworkManager (nmcli)
+
+notify() {
+  command -v notify-send >/dev/null 2>&1 && notify-send "Wi-Fi" "$1" || true
+}
+
+wifi_status=$(nmcli -t -f WIFI g)
+if [ "$wifi_status" = "enabled" ]; then
+  toggle="󰖪  Выключить Wi-Fi"
+else
+  toggle="󰖩  Включить Wi-Fi"
+fi
+
+current=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | awk -F: '$2=="802-11-wireless"{print $1; exit}')
+
+list_networks() {
+  nmcli -t -f IN-USE,SSID,SECURITY,SIGNAL device wifi list --rescan yes 2>/dev/null | \
+    sed '/^:$/d' | \
+    awk -F: '{
+      inuse=$1; ssid=$2; sec=$3; sig=$4;
+      if (ssid=="") next;
+      icon = (inuse=="*") ? "" : "";
+      lock = (sec=="" || sec=="--") ? "" : "";
+      printf "%s  %s  %s  %s%%\n", icon, ssid, lock, sig
+    }' | awk '!seen[$0]++'
+}
+
+menu=$(printf '%s\n%s\n%s\n' "$toggle" "󰑓  Переподключить" "$(list_networks)")
+chosen=$(printf '%s' "$menu" | fuzzel --dmenu -p "Wi-Fi: " --placeholder "Выберите сеть..." --width 52)
+
+[ -z "${chosen:-}" ] && exit 0
+
+case "$chosen" in
+  "󰖪  Выключить Wi-Fi")
+    nmcli radio wifi off
+    notify "Wi-Fi выключен"
+    ;;
+  "󰖩  Включить Wi-Fi")
+    nmcli radio wifi on
+    notify "Wi-Fi включён"
+    ;;
+  "󰑓  Переподключить")
+    if [ -n "${current:-}" ]; then
+      nmcli connection down "$current" && nmcli connection up "$current"
+      notify "Переподключение: $current"
+    else
+      notify "Нет активного Wi-Fi соединения"
+    fi
+    ;;
+  *)
+    ssid=$(printf '%s' "$chosen" | sed -E 's/^[^ ]+  //; s/  (|)  [0-9]+%$//')
+    [ -z "$ssid" ] && exit 0
+
+    if nmcli -t -f NAME connection show | grep -Fxq "$ssid"; then
+      nmcli device wifi connect "$ssid" >/dev/null 2>&1 || nmcli connection up "$ssid"
+      notify "Подключено: $ssid"
+    else
+      sec=$(printf '%s' "$chosen" | sed -nE 's/.*  (|)  [0-9]+%$/\1/p')
+      if [ "$sec" = "" ]; then
+        nmcli device wifi connect "$ssid"
+        notify "Подключено: $ssid"
+      else
+        pass=$(printf '' | fuzzel --dmenu -p "Пароль: " --placeholder "Пароль для $ssid" --password --width 45 || true)
+        [ -z "${pass:-}" ] && exit 0
+        nmcli device wifi connect "$ssid" password "$pass"
+        notify "Подключено: $ssid"
+      fi
+    fi
+    ;;
+esac
