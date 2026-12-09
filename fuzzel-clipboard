@@ -4,7 +4,9 @@ set -euo pipefail
 # Меню буфера обмена для fuzzel (dmenu mode) + cliphist + wl-clipboard
 
 if ! command -v cliphist >/dev/null 2>&1; then
-  command -v notify-send >/dev/null 2>&1 && notify-send "Clipboard" "cliphist не установлен"
+  notify() { command -v notify-send >/dev/null 2>&1 && notify-send "Clipboard" "$1" >/dev/null 2>&1 || true; }
+  notify "cliphist не установлен"
+  echo "cliphist не установлен (нужны пакеты cliphist и wl-clipboard)" >&2
   exit 1
 fi
 

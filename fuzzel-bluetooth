@@ -4,11 +4,12 @@ set -euo pipefail
 # Меню Bluetooth для fuzzel (dmenu mode) + bluetoothctl
 
 notify() {
-  command -v notify-send >/dev/null 2>&1 && notify-send "Bluetooth" "$1" || true
+  command -v notify-send >/dev/null 2>&1 && notify-send "Bluetooth" "$1" >/dev/null 2>&1 || true
 }
 
 if ! command -v bluetoothctl >/dev/null 2>&1; then
   notify "bluetoothctl не найден"
+  echo "bluetoothctl не найден (нужен пакет bluez)" >&2
   exit 1
 fi
 

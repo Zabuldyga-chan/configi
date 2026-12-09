@@ -4,7 +4,7 @@ set -euo pipefail
 # Меню Wi-Fi для fuzzel (dmenu mode) + NetworkManager (nmcli)
 
 notify() {
-  command -v notify-send >/dev/null 2>&1 && notify-send "Wi-Fi" "$1" || true
+  command -v notify-send >/dev/null 2>&1 && notify-send "Wi-Fi" "$1" >/dev/null 2>&1 || true
 }
 
 wifi_status=$(nmcli -t -f WIFI g)
