@@ -1,0 +1,134 @@
+/* Gruvbox Dark */
+@define-color bg        #282828;
+@define-color bg1       #3c3836;
+@define-color bg2       #504945;
+@define-color fg        #ebdbb2;
+@define-color fg-muted  #a89984;
+@define-color red       #fb4934;
+@define-color green     #b8bb26;
+@define-color yellow    #fabd2f;
+@define-color blue      #83a598;
+@define-color aqua      #8ec07c;
+@define-color orange    #fe8019;
+@define-color purple    #d3869b;
+
+* {
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", sans-serif;
+  font-size: 13px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar {
+  background-color: @bg;
+  color: @fg;
+  border-bottom: 2px solid @bg1;
+}
+
+tooltip {
+  background: #1d2021;
+  border: 1px solid @bg2;
+  border-radius: 6px;
+}
+
+tooltip label {
+  color: @fg;
+}
+
+/* Рабочие столы */
+#workspaces {
+  margin: 0 4px;
+}
+
+#workspaces button {
+  padding: 2px 8px;
+  margin: 4px 2px;
+  color: @fg-muted;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+}
+
+#workspaces button:hover {
+  background: @bg1;
+  color: @fg;
+}
+
+#workspaces button.active {
+  color: @yellow;
+  border-bottom: 2px solid @yellow;
+  font-weight: bold;
+}
+
+#workspaces button.focused {
+  color: @green;
+  border-bottom: 2px solid @green;
+  font-weight: bold;
+}
+
+#workspaces button.urgent {
+  color: @red;
+  border-bottom: 2px solid @red;
+}
+
+/* Активное окно */
+#window {
+  padding: 2px 10px;
+  margin: 4px 3px;
+  color: @fg;
+  border-bottom: 2px solid @green;
+}
+
+#window.empty {
+  border-bottom-color: transparent;
+}
+
+/* Часы */
+#clock {
+  padding: 2px 12px;
+  margin: 4px 3px;
+  color: @orange;
+  border-bottom: 2px solid @orange;
+  font-weight: bold;
+}
+
+/* Правые модули */
+#tray,
+#language,
+#pulseaudio,
+#network {
+  padding: 2px 10px;
+  margin: 4px 3px;
+  background-color: transparent;
+  border-bottom: 2px solid @bg2;
+}
+
+#tray {
+  color: @yellow;
+  border-bottom-color: @yellow;
+}
+
+#language {
+  color: @purple;
+  border-bottom-color: @purple;
+}
+
+#pulseaudio {
+  color: @aqua;
+  border-bottom-color: @aqua;
+}
+
+#pulseaudio.muted {
+  color: @fg-muted;
+  border-bottom-color: @fg-muted;
+}
+
+#network {
+  color: @blue;
+  border-bottom-color: @blue;
+}
+
+#network.disconnected {
+  color: @red;
+  border-bottom-color: @red;
+}
