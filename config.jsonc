@@ -57,7 +57,6 @@
     "format-disconnected": "󰤭  нет сети",
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}/{cidr}",
     "tooltip-format-ethernet": "{ifname}: {ipaddr}/{cidr}",
-    "tooltip-format-disconnected": "Нет подключения",
-    "on-click": "nm-connection-editor"
+    "tooltip-format-disconnected": "Нет подключения"
   }
 }
